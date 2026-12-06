@@ -1,3 +1,22 @@
+
+name: Build SumaVPN APK
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
@@ -5,9 +24,9 @@
       - name: Set up Go
         uses: actions/setup-go@v5
         with:
-          go-version: 'stable'
+          go-version: stable
 
-      - name: Install Android Platform 35 and NDK
+      - name: Install Android SDK and NDK
         run: |
           ANDROID_HOME="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
           SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f | head -n 1)"
@@ -17,7 +36,7 @@
           echo "ANDROID_SDK_ROOT=$ANDROID_HOME" >> "$GITHUB_ENV"
           echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/26.3.11579264" >> "$GITHUB_ENV"
 
-      - name: Build Go VPN Core (vpncore.aar)
+      - name: Build Go VPN Core
         run: |
           export PATH="$PATH:$(go env GOPATH)/bin"
           go install golang.org/x/mobile/cmd/gomobile@latest
@@ -33,10 +52,10 @@
         with:
           gradle-version: '8.10.2'
 
-      - name: Build Compact Release APKs
+      - name: Build APK
         run: gradle assembleRelease --stacktrace
 
-      - name: Upload APK Artifacts
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: SumaVPN-APK
